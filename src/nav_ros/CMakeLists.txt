@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 ## Define project name
-project(nav_ros)
+project(navtech_nav_ros)
 
 ## Define the SDK path
 set(SDK_PATH $ENV{HOME}/iasdk/cpp_17/src)
