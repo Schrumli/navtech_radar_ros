@@ -1,4 +1,4 @@
-# Navtech RAS-3 raw-FFT publisher — ROS 2 Humble
+# Navtech RAS-3 raw-FFT publisher — ROS 2 Jazzy
 #
 # Builds the `colossus_publisher` node, which connects to the radar over TCP
 # (Colossus protocol) and publishes:
@@ -8,7 +8,7 @@
 # The node reaches the radar purely over the network, so the container needs
 # no privileged access or host devices — only a route to the radar's IP.
 
-FROM ros:humble-ros-base
+FROM ros:jazzy-ros-base
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -25,9 +25,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libboost-dev \
       libasio-dev \
       libopencv-dev \
-      ros-humble-sensor-msgs \
-      ros-humble-tf2 \
-      ros-humble-tf2-ros \
+      ros-jazzy-sensor-msgs \
+      ros-jazzy-tf2 \
+      ros-jazzy-tf2-ros \
     && rm -rf /var/lib/apt/lists/*
 
 # --- Navtech IASDK (C++17) ----------------------------------------------------
@@ -43,10 +43,15 @@ RUN git clone --depth 1 --branch "${SDK_REF}" "${SDK_REPO}" /root/iasdk
 WORKDIR /ros2_ws
 COPY . /ros2_ws/
 
-RUN . /opt/ros/humble/setup.sh \
+# -include cstdint/utility: the IASDK relies on transitive includes that
+# GCC 13 (Ubuntu 24.04 / Jazzy) no longer provides — e.g.
+# Colossus_message_types.h uses std::uint8_t and Socket.cpp uses
+# std::exchange without including the corresponding headers.
+RUN . /opt/ros/jazzy/setup.sh \
     && colcon build \
          --symlink-install \
-         --cmake-args -DCMAKE_BUILD_TYPE=Release
+         --cmake-args -DCMAKE_BUILD_TYPE=Release \
+                      -DCMAKE_CXX_FLAGS="-include cstdint -include utility"
 
 # --- Runtime ------------------------------------------------------------------
 COPY docker/entrypoint.sh /entrypoint.sh
