@@ -65,5 +65,5 @@ ENTRYPOINT ["/entrypoint.sh"]
 # handler then stops the spin loop cleanly — so Ctrl+C / `docker stop` work.
 CMD ["bash", "-lc", "exec /ros2_ws/install/navtech_nav_ros/lib/navtech_nav_ros/colossus_publisher --ros-args \
         --params-file src/launch_ros/config/colossus_publisher.yaml \
-        -p radar_ip:=${RADAR_IP:-192.168.4.1} \
+        -p radar_ip:=${RADAR_IP:-192.168.123.161} \
         -p radar_port:=${RADAR_PORT:-6317}"]
